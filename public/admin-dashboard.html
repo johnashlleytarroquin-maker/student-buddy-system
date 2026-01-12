@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head><title>Admin Dashboard</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="container">
+  <h2>Admin Dashboard</h2>
+  <button onclick="logout()">Logout</button>
+  <div id="metrics" class="dashboard"></div>
+  <table id="pairs"><tr><th>ID</th><th>Mentee</th><th>Mentor</th><th>Status</th><th>Actions</th></tr></table>
+</div>
+<script src="script.js"></script>
+<script>
+async function loadMetrics() {
+  const metrics = await apiCall('/admin/metrics');
+  document.getElementById('metrics').innerHTML = `
+    <div>Total Users: ${metrics.totalUsers}</div>
+    <div>Active Pairs: ${metrics.activePairs}</div>
+  `;
+}
+loadMetrics();
+// Add load pairs table, approve buttons calling PATCH /api/admin/assignments/:id
+function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+if (userRole !== 'Admin') window.location.href = 'login.html';
+</script>
+</body>
+</html>

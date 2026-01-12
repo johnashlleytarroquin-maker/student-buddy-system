@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mentee Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+      <h2>👋 Mentee Dashboard</h2>
+      <button class="btn btn-danger" onclick="logout()">🚪 Logout</button>
+    </div>
+    
+    <div class="dashboard">
+      <div class="feature-card">
+        <h3>🎯 Find Your Buddy</h3>
+        <button class="btn btn-warning" onclick="suggestMentors()">🔍 Find Mentors</button>
+        <div id="mentors-list" style="margin-top: 20px;"></div>
+      </div>
+      
+      <div class="feature-card">
+        <h3>📚 Campus Resources</h3>
+        <button class="btn btn-success" onclick="loadResources()">📖 Load Resources</button>
+        <div id="resources-list" style="margin-top: 20px;"></div>
+      </div>
+      
+      <div class="feature-card">
+        <h3>👥 My Assignment</h3>
+        <div id="assignment-status">No assignment yet</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    checkAuth();
+    
+    async function suggestMentors() {
+      try {
+        const mentors = await apiCall('/pairing/suggest');
+        document.getElementById('mentors-list').innerHTML = mentors.map(m => `
+          <div class="message success">
+            ${m.name} - ${m.major} 
+            <button class="btn btn-primary" onclick="requestPairing(${m.id})" style="width: auto; margin-left: 15px;">
+              Request
+            </button>
+          </div>
+        `).join('');
+      } catch (error) {
+        document.getElementById('mentors-list').innerHTML = '<div class="message error">No mentors available</div>';
+      }
+    }
+    
+    async function loadResources() {
+      try {
+        const resources = await apiCall('/admin/resources');
+        document.getElementById('resources-list').innerHTML = resources.map(r => `
+          <div class="message success">
+            <strong>${r.title}</strong> (${r.category})<br>
+            <a href="${r.link}" target="_blank" class="btn btn-primary" style="width: auto;">🌐 Visit</a>
+          </div>
+        `).join('');
+      } catch (error) {
+        document.getElementById('resources-list').innerHTML = '<div class="message error">No resources found</div>';
+      }
+    }
+    
+    async function requestPairing(mentorId) {
+      try {
+        await apiCall('/pairing', {
+          method: 'POST',
+          body: JSON.stringify({ mentor_id: mentorId })
+        });
+        alert('Pairing request sent! Admin will approve.');
+      } catch (error) {
+        alert('Error sending request');
+      }
+    }
+  </script>
+</body>
+</html>

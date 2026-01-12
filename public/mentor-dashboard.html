@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mentor Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <div style="display: flex; justify-content: space-between; margin-bottom: 30px;">
+      <h2>🧑‍🏫 Mentor Dashboard</h2>
+      <button class="btn btn-danger" onclick="logout()">🚪 Logout</button>
+    </div>
+    
+    <div class="dashboard">
+      <div class="feature-card">
+        <h3>📝 Log Session</h3>
+        <input id="session-date" type="date" required>
+        <input id="session-duration" type="number" placeholder="Duration (minutes)" required>
+        <textarea id="session-summary" placeholder="Session summary..." rows="4"></textarea>
+        <select id="assignment-id">
+          <option value="">Select Active Assignment</option>
+        </select>
+        <button class="btn btn-success" onclick="logSession()">💾 Save Session</button>
+      </div>
+      
+      <div class="feature-card">
+        <h3>📊 My Sessions</h3>
+        <button class="btn btn-primary" onclick="loadMySessions()">Refresh</button>
+        <div id="sessions-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    checkAuth();
+    
+    async function loadActiveAssignments() {
+      // Load mentor's active assignments into dropdown
+      const assignments = await apiCall('/pairing/assignments');
+      const select = document.getElementById('assignment-id');
+      select.innerHTML = '<option value="">Select Active Assignment</option>' + 
+        assignments.map(a => `<option value="${a.id}">${a.mentee.name}</option>`).join('');
+    }
+    
+    async function logSession() {
+      const data = {
+        assignment_id: document.getElementById('assignment-id').value,
+        date: document.getElementById('session-date').value,
+        duration: document.getElementById('session-duration').value,
+        summary: document.getElementById('session-summary').value
+      };
+      
+      await apiCall('/sessions', { method: 'POST', body: JSON.stringify(data) });
+      alert('Session logged successfully!');
+      loadMySessions();
+    }
+  </script>
+</body>
+</html>

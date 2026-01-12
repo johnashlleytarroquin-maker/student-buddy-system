@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Student Buddy System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <form id="loginForm">
+      <h2>👋 Welcome Back</h2>
+      <p style="text-align: center; color: #666; margin-bottom: 20px;">Sign in to your account</p>
+      
+      <div id="message"></div>
+      
+      <input id="email" type="email" placeholder="📧 Email" required>
+      <input id="password" type="password" placeholder="🔒 Password" required minlength="6">
+      
+      <button type="submit" class="btn btn-primary">
+        🚀 Login <span id="loading" class="loading" style="display: none;"></span>
+      </button>
+      
+      <div style="text-align: center; margin-top: 20px;">
+        <p>Don't have an account? <a href="register.html" style="color: #667eea; font-weight: 600;">Register here</a></p>
+        <a href="index.html" style="color: #666;">← Back to Home</a>
+      </div>
+    </form>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // Fully functional login
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const submitBtn = document.querySelector('button[type="submit"]');
+      const loading = document.getElementById('loading');
+      const message = document.getElementById('message');
+      
+      // Show loading
+      submitBtn.disabled = true;
+      loading.style.display = 'inline-block';
+      message.innerHTML = '';
+      
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        
+        const data = await res.json();
+        
+        if (res.ok && data.token) {
+          // Success! Save token and redirect based on role
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('role', data.role);
+          
+          message.innerHTML = '<div class="message success">Login successful! Redirecting...</div>';
+          
+          // Redirect based on role
+          setTimeout(() => {
+            if (data.role === 'Admin') {
+              window.location.href = 'admin-dashboard.html';
+            } else if (data.role === 'Mentor') {
+              window.location.href = 'mentor-dashboard.html';
+            } else {
+              window.location.href = 'mentee-dashboard.html';
+            }
+          }, 1000);
+          
+        } else {
+          // Login failed
+          message.innerHTML = `<div class="message error">${data.error || 'Login failed'}</div>`;
+        }
+      } catch (error) {
+        message.innerHTML = `<div class="message error">Network error. Please try again.</div>`;
+      } finally {
+        // Reset button
+        submitBtn.disabled = false;
+        loading.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>

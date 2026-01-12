@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - Student Buddy System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <form id="registerForm">
+      <h2>🎓 Create Account</h2>
+      <p style="text-align: center; color: #666; margin-bottom: 20px;">Join the Student Buddy System</p>
+      
+      <div id="message"></div>
+      
+      <input id="name" placeholder="👤 Full Name" required>
+      <input id="email" type="email" placeholder="📧 Email" required>
+      <input id="password" type="password" placeholder="🔒 Password (min 6 chars)" required minlength="6">
+      
+      <select id="role" class="form-input" required>
+        <option value="">🎯 Select Role</option>
+        <option value="Mentee">👋 Mentee (Freshman)</option>
+        <option value="Mentor">🧑‍🏫 Mentor (Experienced)</option>
+        <option value="Admin">⚙️ Admin</option>
+      </select>
+      
+      <input id="major" placeholder="🎓 Major (e.g., Computer Science)">
+      
+      <button type="submit" class="btn btn-success">
+        ✅ Register Account <span id="loading" class="loading" style="display: none;"></span>
+      </button>
+      
+      <div style="text-align: center; margin-top: 20px;">
+        <p>Already have an account? <a href="login.html" style="color: #667eea; font-weight: 600;">Login here</a></p>
+        <a href="index.html" style="color: #666;">← Back to Home</a>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // Fully functional registration with auto-login
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = {
+        name: document.getElementById('name').value,
+        email: document.getElementById('email').value,
+        password: document.getElementById('password').value,
+        role: document.getElementById('role').value,
+        major: document.getElementById('major').value || null
+      };
+      
+      const submitBtn = document.querySelector('button[type="submit"]');
+      const loading = document.getElementById('loading');
+      const message = document.getElementById('message');
+      
+      // Show loading
+      submitBtn.disabled = true;
+      loading.style.display = 'inline-block';
+      message.innerHTML = '';
+      
+      try {
+        // Step 1: Register user
+        const registerRes = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        });
+        
+        const registerData = await registerRes.json();
+        
+        if (!registerRes.ok) {
+          throw new Error(registerData.error || 'Registration failed');
+        }
+        
+        // Step 2: Auto-login with new credentials
+        const loginRes = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            email: formData.email, 
+            password: formData.password 
+          })
+        });
+        
+        const loginData = await loginRes.json();
+        
+        if (loginRes.ok && loginData.token) {
+          // Success! Store credentials and redirect
+          localStorage.setItem('token', loginData.token);
+          localStorage.setItem('role', loginData.role);
+          
+          message.innerHTML = '<div class="message success">✅ Account created! Welcome to Student Buddy System!</div>';
+          
+          // Role-based redirect
+          setTimeout(() => {
+            if (loginData.role === 'Admin') {
+              window.location.href = 'admin-dashboard.html';
+            } else {
+              window.location.href = 'mentee-dashboard.html';
+            }
+          }, 1500);
+          
+        } else {
+          throw new Error(loginData.error || 'Auto-login failed');
+        }
+        
+      } catch (error) {
+        message.innerHTML = `<div class="message error">❌ ${error.message}</div>`;
+      } finally {
+        // Reset form
+        submitBtn.disabled = false;
+        loading.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>
